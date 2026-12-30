@@ -143,9 +143,13 @@ export default createMachine(
     ProposeADrawing: state(
       transition("PlayingNotYourTurn", "PlayingNotYourTurn"),
       transition("PlayingYourTurn", "PlayingYourTurn"),
+      transition("GiveUp", "GiveUp"),
+      transition("Victory", "Victory"),
       transition("Draw", "Draw")
     ),
-    GiveUp: state(),
+    GiveUp: state(
+      transition("DefineStartModePlayGame", "DefineStartModePlayGame")
+    ),
     Victory: state(
       transition("DefineStartModePlayGame", "DefineStartModePlayGame")
     ),

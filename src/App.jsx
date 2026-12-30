@@ -8,10 +8,17 @@ import WaitingEnemy from "./views/WaitingEnemy";
 import Playing from "./views/Playing";
 
 function App() {
-  const { machineState } = useContext(PlayingContext);
+  const { machineState, socketConnected } = useContext(PlayingContext);
 
   return (
     <>
+      {/* Affiché au bout d'une seconde : inutile si le serveur répond tout de suite */}
+      {!socketConnected && (
+        <p className="fixed bottom-0 left-0 w-full p-3 text-center bg-gray-800 text-white z-70 animate-fade-in animate-delay-1000 animate-fill-mode-both">
+          Connexion au serveur du jeu… Il peut mettre une minute à démarrer,
+          merci de patienter.
+        </p>
+      )}
       {machineState === "DefineStartModePlayGame" && (
         <DefineStartModePlayGame />
       )}

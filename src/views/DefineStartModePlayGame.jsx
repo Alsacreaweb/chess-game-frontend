@@ -11,6 +11,7 @@ export default function DefineStartModePlayGame() {
     colorPlayer1,
     colorPlayer2,
     updateUrlWithParams,
+    toast,
   } = useContext(PlayingContext);
 
   const queryParameters = new URLSearchParams(window.location.search);
@@ -19,7 +20,10 @@ export default function DefineStartModePlayGame() {
   useEffect(() => {
     if (!gameId) return;
     fetchGameIdExist(gameId).then((exists) => {
-      if (!exists) return updateUrlWithParams();
+      if (!exists) {
+        toast("Cette partie n'existe pas ou est déjà terminée.");
+        return updateUrlWithParams();
+      }
 
       machineSend({
         type: "InputGameId",
@@ -34,7 +38,7 @@ export default function DefineStartModePlayGame() {
   return (
     <MainLayout className="flex-col gap-4">
       <h1 className="text-center text-3xl font-600" data-aos="zoom-in">
-        Bonjour et Bienvenue sur Chess Game !
+        Bonjour et bienvenue sur le jeu d'échecs !
       </h1>
       <p
         className="text-center text-xl"
@@ -43,7 +47,7 @@ export default function DefineStartModePlayGame() {
       >
         Cette application, développée par{" "}
         <a
-          href="http://www.alsacreaweb.fr"
+          href="https://www.alsacreaweb.fr"
           className="text-blue underline hover:opacity-[0.5]"
           target="_blank"
         >

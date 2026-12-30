@@ -15,6 +15,7 @@ export default function InputGameId() {
     updateUrlWithParams,
     socketEmit,
     setColorThisPlayer,
+    purgeContext,
   } = useContext(PlayingContext);
 
   const handleClick = async () => {
@@ -56,7 +57,7 @@ export default function InputGameId() {
       <div className="flex flex-col gap-4">
         <input
           type="text"
-          placeholder="Veuillez entrer un identifiant de partie"
+          placeholder="Veuillez entrer l'identifiant"
           className="p-2 text-center text-xl bg-white rounded-lg border-2 border-[var(--accent-color)] focus:outline-none focus:border-[var(--accent-color)]"
           value={gameId}
           onChange={(e) => setGameId(e.target.value)}
@@ -65,15 +66,14 @@ export default function InputGameId() {
         <input
           type="text"
           placeholder="Veuillez entrer votre nom"
+          maxLength={30}
           className="p-2 text-center text-xl bg-white rounded-lg border-2 border-[var(--accent-color)] focus:outline-none focus:border-[var(--accent-color)]"
           value={player2}
           onChange={(e) => setPlayer2(e.target.value)}
           data-aos="fade-up"
         />
         <div className="flex justify-between gap-4 w-full" data-aos="fade-up">
-          <Button onClick={() => machineSend("DefineStartModePlayGame")}>
-            Retour
-          </Button>
+          <Button onClick={() => purgeContext()}>Retour</Button>
           <Button onClick={handleClick}>Démarrer</Button>
         </div>
       </div>

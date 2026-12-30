@@ -24,6 +24,7 @@ export default function Playing() {
     colorThisPlayer,
     socketEmit,
     socketOn,
+    socketOff,
     toast,
     purgeContext,
   } = useContext(PlayingContext);
@@ -32,7 +33,6 @@ export default function Playing() {
   const [isPlayerVictory, setIsPlayerVictory] = useState("");
   const { width, height } = useWindowSize();
   const [playerProposeADrawing, setPlayerProposeADrawing] = useState("");
-  const [typeVictory, setTypeVictory] = useState("");
   const [moves, setMoves] = useState([]);
   const scrollRef = useRef(null);
   const [isCheckmate, setIsCheckmate] = useState(false);
@@ -88,11 +88,10 @@ export default function Playing() {
     });
     socketOn("action", (data) => {
       if (data.type === "giveUp") {
-        setIsPlayerVictory(data.playerVictory);
-        setTypeVictory("GiveUp");
         machineSend("Victory");
       }
       if (data.type === "proposeADrawing") {
+        setPlayerProposeADrawing(data.playerProposeADrawing);
         machineSend("ProposeADrawing");
       }
       if (data.type === "proposeADrawingAccept") {
@@ -110,6 +109,10 @@ export default function Playing() {
         setPlayerProposeADrawing("");
       }
     });
+    return () => {
+      socketOff("pieceMoved");
+      socketOff("action");
+    };
   }, []);
 
   useEffect(() => {
@@ -226,7 +229,7 @@ export default function Playing() {
   };
 
   const playerNameFromHisColor = (color) => {
-    if (color === "white" && colorPlayer1 === "white") {
+    if (color === colorPlayer1) {
       return player1;
     } else {
       return player2;
@@ -338,9 +341,9 @@ export default function Playing() {
   };
 
   return (
-    <MainLayout className="gap-4 flex-col">
-      <div className="flex gap-2">
-        <div className="grid grid-cols-8 w-full gap-0 h-min relative">
+    <MainLayout className="gap-4 flex-col pt-10 pb-4">
+      <div className="flex flex-col lg:flex-row gap-4 w-full">
+        <div className="grid grid-cols-8 w-full max-w-[max(300px,100vh_-_180px)] mx-auto gap-0 h-min relative">
           <div className="absolute top-0 left-[-15px] h-full">
             <div className="flex flex-col h-full text-2xl">
               {Array.from({ length: 8 }, (_, idx) => (
@@ -392,7 +395,7 @@ export default function Playing() {
               >
                 {pieceData && (
                   <img
-                    src={`assets/${pieceData.color}${pieceData.piece}.png`}
+                    src={`${import.meta.env.BASE_URL}assets/${pieceData.color}${pieceData.piece}.png`}
                     alt={`${pieceData.color}${pieceData.piece}`}
                     className="w-3/4 h-3/4"
                   />
@@ -401,21 +404,20 @@ export default function Playing() {
             );
           })}
         </div>
-        <div className="flex flex-col w-1/3 justify-start items-start gap-4">
+        <div className="flex flex-col w-full lg:flex-1 justify-start items-start gap-4">
           <div className="flex flex-col justify-start items-start gap-1 border border-black p-2 rounded-lg shadow-md w-full flex-grow-0">
-            <h1 className="text-xl">Information de la partie</h1>
+            <h1 className="text-xl">Informations de la partie</h1>
             <p>Joueur 1 : {player1}</p>
             <p>Couleur joueur 1 : {translateColor(colorPlayer1)}</p>
             <p>Joueur 2 : {player2}</p>
             <p>Couleur joueur 2 : {translateColor(colorPlayer2)}</p>
             <p>
-              C'est au tour de {playerNameFromHisColor(playerCurrentColor)} de
-              jouer !
+              C'est à {playerNameFromHisColor(playerCurrentColor)} de jouer !
             </p>
           </div>
           <div
             ref={scrollRef}
-            className="h-full max-h-[550px] overflow-y-auto overflow-x-hidden border border-black rounded-lg shadow-md w-full overflow-y"
+            className="h-full max-h-60 lg:max-h-[calc(100vh_-_390px)] overflow-y-auto overflow-x-hidden border border-black rounded-lg shadow-md w-full overflow-y"
           >
             {moves && (
               <table className="relative table-auto w-full border-collapse">
@@ -439,7 +441,7 @@ export default function Playing() {
                           : ""
                       }`}
                     >
-                      <td className="px-4 py-2 border-t">
+                      <td className="p-2 border-t break-anywhere">
                         {playerNameFromHisColor(move.player)}
                       </td>
                       <td className="px-4 py-2 border-t">
@@ -456,7 +458,7 @@ export default function Playing() {
         </div>
       </div>
       <div className="flex self-start gap-2">
-        <Button onClick={() => handleButtonAction("GiveUp")}>Abondonner</Button>
+        <Button onClick={() => handleButtonAction("GiveUp")}>Abandonner</Button>
         <Button onClick={() => handleButtonAction("ProposeADrawing")}>
           Proposer un match nul
         </Button>
@@ -500,21 +502,28 @@ export default function Playing() {
         />
       )}
 
+      {machineState === "GiveUp" && (
+        <ModalWithBackdrop
+          message="La connexion a été coupée, la partie est terminée."
+          buttons={<Button onClick={() => purgeContext()}>Quitter</Button>}
+        />
+      )}
+
       {machineState === "Victory" && (
         <ModalWithBackdrop
           message={
-            typeVictory === "GiveUp"
-              ? "Bravo, vous avez gagné. Votre adversaire a abondonné"
+            !isCheckmate
+              ? "Bravo, vous avez gagné. Votre adversaire a abandonné"
               : isPlayerVictory === colorThisPlayer.substring(0, 1)
               ? "Bravo, vous avez gagné en battant votre adversaire"
               : "Vous avez perdu, votre adversaire a gagné"
           }
           buttons={<Button onClick={() => purgeContext()}>Quitter</Button>}
         >
-          {isPlayerVictory === colorThisPlayer.substring(0, 1) ||
-            (typeVictory === "GiveUp" && (
-              <Confetti width={width} height={height} />
-            ))}
+          {(!isCheckmate ||
+            isPlayerVictory === colorThisPlayer.substring(0, 1)) && (
+            <Confetti width={width} height={height} />
+          )}
         </ModalWithBackdrop>
       )}
     </MainLayout>

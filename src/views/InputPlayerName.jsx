@@ -64,6 +64,7 @@ export default function InputPlayerName() {
         <input
           type="text"
           placeholder="Veuillez entrer votre nom"
+          maxLength={30}
           className="p-2 text-center text-xl bg-white rounded-lg border-2 border-[var(--accent-color)] focus:outline-none focus:border-[var(--accent-color)]"
           value={player1}
           onChange={(e) => setPlayer1(e.target.value)}
@@ -74,11 +75,11 @@ export default function InputPlayerName() {
           <div className="flex gap-4">
             <label htmlFor="white">
               <img
-                src={`${import.meta.env.VITE_APP_URL}/assets/wk.png`}
+                src={`${import.meta.env.BASE_URL}assets/wk.png`}
                 className={
-                  colorPlayer1 === "white" ? "opacity-50" : "opacity-100"
+                  colorPlayer1 === "black" ? "opacity-50" : "opacity-100"
                 }
-                alt="White"
+                alt="Blanc"
               />
               <input
                 type="radio"
@@ -92,11 +93,11 @@ export default function InputPlayerName() {
             </label>
             <label htmlFor="black">
               <img
-                src="assets/bk.png"
+                src={`${import.meta.env.BASE_URL}assets/bk.png`}
                 className={
-                  colorPlayer1 === "black" ? "opacity-50" : "opacity-100"
+                  colorPlayer1 === "white" ? "opacity-50" : "opacity-100"
                 }
-                alt="Black"
+                alt="Noir"
               />
               <input
                 type="radio"

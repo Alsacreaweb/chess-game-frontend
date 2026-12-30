@@ -8,15 +8,15 @@ export const useWebSocket = (url) => {
   useEffect(() => {
     if (!socketRef.current) {
       socketRef.current = io(url);
-
-      socketRef.current.on("connect", () => {
-        setSocketConnected(true);
-      });
-
-      socketRef.current.on("disconnect", () => {
-        setSocketConnected(false);
-      });
     }
+
+    socketRef.current.on("connect", () => {
+      setSocketConnected(true);
+    });
+
+    socketRef.current.on("disconnect", () => {
+      setSocketConnected(false);
+    });
 
     // Nettoyage du socket quand le composant se démonte
     return () => {

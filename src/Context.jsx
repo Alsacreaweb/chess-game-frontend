@@ -147,6 +147,12 @@ const PlayingProvider = ({ children }) => {
   const [chessBoard, setChessBoard] = useState(chessBoardStartPlaying);
   const { socketRef, socketConnected, socketEmit, socketOn, socketOff } =
     useWebSocket(import.meta.env.VITE_WS_URL);
+
+  // Le serveur arrête la partie dès qu'un des joueurs est déconnecté
+  useEffect(() => {
+    if (!socketConnected) machineSend("GiveUp");
+  }, [socketConnected]);
+
   const fetchGameIdExist = async (gameId) => {
     try {
       const response = await fetch(
@@ -203,6 +209,7 @@ const PlayingProvider = ({ children }) => {
     setPlayer2("");
     setColorPlayer2("");
     setChessBoard(chessBoardStartPlaying);
+    setPlayerCurrentColor("white");
     machineSend("DefineStartModePlayGame");
     updateUrlWithParams({});
   };
